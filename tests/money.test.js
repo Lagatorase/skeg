@@ -16,7 +16,12 @@ test("one-off choice beats the rule, and a deleted category is ignored", () => {
   assert.equal(sort(row("GRABFOOD", -5, { pick: "fun" }), book).cat, "fun"); assert.equal(sort(row("GRABFOOD", -5, { pick: "gone" }), book).cat, "food");
 });
 test("PayNow names are kept apart from the reference", () => assert.equal(shop("PayNow Transfer 1234567 To: LIM AH KOW OTHR lunch"), "LIM AH KOW"));
-test("people with similar names stay separate", () => { assert.notEqual(shop("PAYNOW TO TAN WEI LING"), shop("PAYNOW TO TAN WEI MING")); assert.equal(shop("SEND MONEY TO 00000000"), ""); });
+test("people with similar names stay separate", () => { assert.notEqual(shop("PAYNOW TO TAN WEI LING"), shop("PAYNOW TO TAN WEI MING")); });
+test("a phone number is remembered, and never mixed with another or with references", () => {
+  const learned = teach({}, row("SEND MONEY TO 00000000", -500), "food"), c = (t, a = -900) => sort(row(t, a), { ...book, learned }).cat;
+  assert.equal(c("SEND MONEY TO 00000000"), "food"); assert.equal(c("SEND MONEY TO +65 0000 0000"), "food"); assert.equal(c("SEND MONEY TO 80000001"), null); assert.equal(c("RECEIVE MONEY FROM 00000000", 900), "income");
+  assert.equal(shop("PAYNOW TO TAN WEI LING 80000001"), "TAN WEI LING"); assert.equal(shop("KOUFU 80000001"), "KOUFU");
+});
 test("adding the same file twice changes nothing, and a longer export keeps its ids", () => {
   const day = () => [row("A", -500), row("B", -500), row("C", -700)], first = addRows([], giveIds(day().slice(1)));
   assert.equal(addRows(first.all, giveIds(day().slice(1))).added, 0); assert.equal(addRows(first.all, giveIds(day())).added, 1);

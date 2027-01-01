@@ -7,7 +7,7 @@ export function example() {
   for (const m of ["10", "11", "12"]) {
     for (const [t, lo, hi, times, src] of often) for (let i = 0; i < times; i++) add(src, m, 1 + Math.floor(any() * 29), t, -Math.round(lo + any() * (hi - lo)));
     for (const [t, a, d, src] of fixed) add(src, m, d, t, -a);
-    add("d", m, 24, "GIRO SALARY", 168000); add("p", m, 15, "PAYNOW TO TAN WEI", -2400); add("p", m, 16, "RECEIVE PAYNOW FROM RACHEL", 1250);
+    add("d", m, 24, "GIRO SALARY", 168000); add("p", m, 15, "PAYNOW TO TAN WEI", -2400); add("p", m, 8, "HENG HENG STALL 04", -350); add("p", m, 19, "HENG HENG STALL 04", -420); add("p", m, 22, "SEND MONEY TO 00000000", -1200); add("p", m, 16, "RECEIVE PAYNOW FROM RACHEL", 1250);
     for (const d of [2, 11, 20]) { add("d", m, d, "TOP-UP TO PAYLAH! : 00000000", -5000); add("p", m, d, "TOP UP WALLET FROM MY ACCOUNT", 5000); }
   }
   const split = (s) => giveIds(rows.filter((r) => r.source === s).sort((a, b) => b.date.localeCompare(a.date)));

@@ -8,14 +8,14 @@ Shows where your PayLah and digibank money went. Add your month-end PDFs, and ev
 
 ## What it does
 - **Reads PDFs on your device.** PayLah statements and digibank Transaction History. Files are never uploaded.
-- **Sorts into your categories.** Rename, add or remove any. Sort a shop once and it's remembered.
+- **Sorts into your categories.** Rename, add or remove any. Payments it doesn't know come up one at a time: tap a category and go on to the next. Shops, names and phone numbers are remembered on your device.
 - **Counts each dollar once.** PayLah top-ups appear in both apps, so they're left out of the total. If a PayLah statement is missing, it tells you.
 - **Goes to Excel.** One workbook for every month, with formulas that follow your changes. Or copy and paste into a sheet you already have.
 - **Works for two or more.** Share a category or a single payment with an invite link. Everyone sees changes live, and who owes whom.
 
-| Payments | Shared | On a phone |
+| Sorting | Shared | On a phone |
 |---|---|---|
-| ![List of payments with a category on each](docs/pictures/payments.webp) | ![Two people's shared costs and balance](docs/pictures/shared.webp) | ![The same month on a phone](docs/pictures/overview-phone.webp) |
+| ![One payment with a coloured button for each category](docs/pictures/sort.webp) | ![Two people's shared costs and balance](docs/pictures/shared.webp) | ![The same month on a phone](docs/pictures/overview-phone.webp) |
 
 Everything in the pictures is made up.
 
@@ -48,6 +48,6 @@ npm run windows   # builds windows/out/Tallion.exe, needs the .NET 10 SDK
 With the local server running, `node tests/space.mjs` tests sharing between three people and `node tests/look.mjs` checks every screen at five sizes. The plan is in [docs/design.md](docs/design.md).
 
 ## Credits
-The layout follows [Mercury](https://mercury.com)'s dashboard. Text recognition by Tesseract.js, PDF reading by PDF.js, both Apache 2.0. Font: Hanken Grotesk, OFL. Built with Preact and fflate, MIT.
+The layout follows [Mercury](https://mercury.com)'s dashboard, and the sorting page is laid out like a [Kahoot](https://kahoot.com) question. Text recognition by Tesseract.js, PDF reading by PDF.js, both Apache 2.0. Font: Hanken Grotesk, OFL. Built with Preact and fflate, MIT.
 
 Not made by or connected to DBS or POSB. PayLah! and digibank are their trademarks. Code is MIT licensed.

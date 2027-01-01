@@ -54,6 +54,9 @@ Money is whole cents everywhere.
 - Anyone with the link can read and change the space. Lost link on every device means lost space.
 - A space nobody opens for 12 months is deleted.
 
+## Sorting
+Unknown payments come up as questions, laid out like Kahoot: details on top, a coloured tile per category below. One tap files every payment from that place and moves on. Undo, skip, one payment only, new category and number keys are there for the exceptions. Transfers that show only a phone number are remembered by the number.
+
 ## Look
 Follows **mercury.com** and its demo dashboard: side menu 218 px, 28 px page title, filter pills, a totals strip, then a plain table with 50 px rows and hairlines. It won because its transactions page does our job, it works with no photos, and it reads as a serious money product. Others: Lunch Money (mascot), Copilot (phone first, needs glossy phone pictures), Monarch (photos), Splitwise (pattern art), Wise (3D art).
 Ours differs in colour, font and wording. On phones the table becomes two-line rows and the menu moves to the bottom, because Mercury's own table scrolls sideways there.

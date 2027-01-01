@@ -15,7 +15,9 @@ export const STARTERS = [
 // the part of a description that stays the same each time: no numbers, dates or branch codes
 // names of people keep more words, as three would mix up everyone called Tan Wei
 const PERSON = /^(?:PAYNOW TRANSFER\s+\d+\s+TO:?|INCOMING PAYNOW.*?FROM:?|PAYNOW\s+(?:TO|FROM):?|(?:SEND|RECEIVE)\s+(?:MONEY|PAYNOW)\s+(?:TO|FROM):?|NETS QR PAYMENT\s+\d+\s+TO:?)\s*/;
-export const shop = (text) => { const t = text.toUpperCase().trim(), rest = t.replace(PERSON, ""); return rest.replace(/\bOTHR\b.*$/, "")
+// some transfers show only a phone number, so the number stands in for the name. Like everything else it stays on this device
+const PHONE = /^(?:(?:SEND|RECEIVE)\s+\p{L}+(?:\s+(?:TO|FROM))?|PAYNOW(?:\s+(?:TO|FROM))?):?\s*(?:\+?65\s?)?(\d{4}\s?\d{4})$/u;
+export const shop = (text) => { const t = text.toUpperCase().trim(), phone = PHONE.exec(t)?.[1].replace(/\s/g, ""); if (phone) return phone; const rest = t.replace(PERSON, ""); return rest.replace(/\bOTHR\b.*$/, "")
   .replace(/[^\p{L}&' /-]+/gu, " ").replace(/\b(SINGAPORE|SGP?|PTE|LTD|SI)\b/g, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, rest === t ? 3 : 6).join(" "); };
 
 const safe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), made = new Map();
