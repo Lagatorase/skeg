@@ -55,7 +55,7 @@ Money is whole cents everywhere.
 - A space nobody opens for 12 months is deleted.
 
 ## Logo
-A bird cut into three bars, like spending split into categories. The smallest Windows icons use the solid bird.
+A perched bird with two lines cut out for its folded wing, in flat gold. Picked by Lucas from six. The smallest Windows icons leave the lines out.
 
 ## Sorting
 Unknown payments come up as questions, laid out like Kahoot: details on top, a coloured tile per category below. One tap files every payment from that place and moves on. Undo, skip, one payment only, new category and number keys are there for the exceptions. Transfers that show only a phone number are remembered by the number.
