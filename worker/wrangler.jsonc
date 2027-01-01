@@ -1,5 +1,6 @@
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
+  // first name of the app. Renaming it would lose every shared space
   "name": "tallion-spaces",
   "main": "index.js",
   "compatibility_date": "2026-12-01",

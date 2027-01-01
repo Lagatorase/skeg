@@ -9,7 +9,7 @@ export async function copyRows(rows, cats, head) {
 export function Export({ close, rows, label }) {
   const s = store.get(), all = rowsOf(s), [head, setHead] = useState(true), spend = (l) => l.filter((t) => !t.own);
   return <Dialog title="Take it to Excel" close={close}><div class="stack">
-    <section><h3>One workbook, every month</h3><p class="dim">A summary with live totals, all {all.length} payments{s.space ? ", and your shared space" : ""}.</p><button class="main" onClick={async () => { const { build } = await load(); download(build(all, s.cats, s.space ? sharedNow() : null), `Tallion ${today()}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); close(); }}><Icon n="down" />Download workbook</button></section>
+    <section><h3>One workbook, every month</h3><p class="dim">A summary with live totals, all {all.length} payments{s.space ? ", and your shared space" : ""}.</p><button class="main" onClick={async () => { const { build } = await load(); download(build(all, s.cats, s.space ? sharedNow() : null), `SKEG ${today()}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"); close(); }}><Icon n="down" />Download workbook</button></section>
     <section><h3>Paste into your own sheet</h3><p class="dim">Date, description, category, amount and source for {label}. Top-ups between your own accounts are left out.</p><label class="check"><input type="checkbox" checked={head} onChange={(e) => setHead(e.target.checked)} />Include the heading row</label><button onClick={async () => { await copyRows(spend(rows), s.cats, head); close(); }}><Icon n="copy" />Copy {spend(rows).length} payments</button></section>
   </div></Dialog>;
 }

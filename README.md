@@ -1,10 +1,10 @@
-# Tallion
+# SKEG
 
 Shows where your PayLah and digibank money went. Add your month-end PDFs, and every payment is sorted into your own categories, ready for Excel. Use it alone, or share chosen costs with a partner or housemates.
 
-**Open it: [tallion.pages.dev](https://tallion.pages.dev)** or [get the Windows app](https://github.com/Lagatorase/tallion/releases/latest)
+**Open it: [skegapp.pages.dev](https://skegapp.pages.dev)** or [get the Windows app](https://github.com/Lagatorase/skeg/releases/latest)
 
-![A month in Tallion with a total, a bar for each category and month by month spending](docs/pictures/overview.webp)
+![A month in SKEG with a total, a bar for each category and month by month spending](docs/pictures/overview.webp)
 
 ## What it does
 - **Reads PDFs on your device.** PayLah statements and digibank Transaction History. Files are never uploaded.
@@ -20,14 +20,14 @@ Shows where your PayLah and digibank money went. Add your month-end PDFs, and ev
 Everything in the pictures is made up.
 
 ## How it reads the files
-PayLah statements hold real text. Tallion adds up the rows and compares them with the closing balance.
+PayLah statements hold real text. SKEG adds up the rows and compares them with the closing balance.
 
 digibank's Transaction History is a set of pictures, so the words come from [Tesseract](https://github.com/naptha/tesseract.js) running in the browser. Amounts it isn't sure of are read a second time at a larger size, and marked for you if they still don't agree.
 
 Tested on two real files of each kind: 421 payments. Both PayLah files matched their closing balance exactly. digibank files have no running balance to check against, so look over anything that seems off.
 
 ## How sharing stays private
-The invite link holds a random key after the `#`, a part browsers don't send to servers. Records are encrypted on your device with AES-GCM before they leave. The server stores them, passes on changes, and can't read them. It can see how many there are and when they change. Anyone with the link can read and change the space. More in [Privacy](https://tallion.pages.dev/privacy.html).
+The invite link holds a random key after the `#`, a part browsers don't send to servers. Records are encrypted on your device with AES-GCM before they leave. The server stores them, passes on changes, and can't read them. It can see how many there are and when they change. Anyone with the link can read and change the space. More in [Privacy](https://skegapp.pages.dev/privacy.html).
 
 ## Limits
 - Only PayLah statements and digibank Transaction History. Monthly consolidated bank statements and other banks aren't supported.
@@ -43,7 +43,7 @@ npm install
 npm run setup     # copies the text recognition files
 npm run dev       # http://localhost:8799
 npm test
-npm run windows   # builds windows/out/Tallion.exe, needs the .NET 10 SDK
+npm run windows   # builds windows/out/SKEG.exe, needs the .NET 10 SDK
 ```
 With the local server running, `node tests/space.mjs` tests sharing between three people and `node tests/look.mjs` checks every screen at five sizes. The plan is in [docs/design.md](docs/design.md).
 

@@ -1,7 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "tallion",
+  "name": "skegapp",
   "pages_build_output_dir": "dist",
   "compatibility_date": "2026-12-01",
+  // the spaces kept their first name, as renaming that Worker would start it empty
   "services": [{ "binding": "SPACES", "service": "tallion-spaces" }]
 }

@@ -1,6 +1,6 @@
-// drives the real Tallion.exe: example, reading a file, Excel download, reload. Pass a folder of PDFs to read them, counts only
+// drives the real SKEG.exe: example, reading a file, Excel download, reload. Pass a folder of PDFs to read them, counts only
 import { chromium } from "playwright-core"; import { spawn } from "node:child_process"; import fs from "node:fs"; import path from "node:path"; import os from "node:os";
-const home = fs.mkdtempSync(path.join(os.tmpdir(), "tallion-")), exe = spawn(path.resolve("windows/out/Tallion.exe"), { env: { ...process.env, TALLION_HOME: home, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9333" } }); let b;
+const home = fs.mkdtempSync(path.join(os.tmpdir(), "tallion-")), exe = spawn(path.resolve("windows/out/SKEG.exe"), { env: { ...process.env, SKEG_HOME: home, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9333" } }); let b;
 try {
   for (let i = 0; i < 40 && !b; i++) { await new Promise((r) => setTimeout(r, 500)); b = await chromium.connectOverCDP("http://127.0.0.1:9333").catch(() => null); }
   if (!b) throw new Error("the window never opened its page. Exit code " + exe.exitCode); const p = b.contexts()[0].pages()[0]; p.setDefaultTimeout(12000); p.on("pageerror", (e) => console.log("error", e.message)); p.on("console", (m) => m.type() === "error" && console.log("console", m.text().slice(0, 160)));

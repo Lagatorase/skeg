@@ -1,6 +1,6 @@
 // keeps the shared space up to date. Each person sends only their own records, and everyone reads all of them
-import { keys, hide, lock, unlock, random } from "./lock.js"; import { SITE } from "../name.js"; import * as store from "../store.js"; import { sorted } from "../money/totals.js";
-const inApp = location.hostname === "app.tallion.example", base = inApp ? SITE : location.origin;
+import { keys, hide, lock, unlock, random } from "./lock.js"; import { SITE, WINDOW } from "../name.js"; import * as store from "../store.js"; import { sorted } from "../money/totals.js";
+const inApp = location.hostname === WINDOW, base = inApp ? SITE : location.origin;
 let k = null, ws = null, known = new Map(), seen = {}, beat = 0, retry = 0, wait = 0, queue = Promise.resolve(), waitingPong = false;
 export let status = "off"; export const view = { people: [], items: [], paid: [], split: null }; const hear = new Set();
 export const listen = (f) => { hear.add(f); return () => hear.delete(f); };

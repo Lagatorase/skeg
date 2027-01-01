@@ -1,4 +1,4 @@
-# Tallion design
+# SKEG design
 
 Written before the build, 1 Jan 2027. The name is a working name and lives in `src/name.js`.
 
@@ -60,3 +60,6 @@ Unknown payments come up as questions, laid out like Kahoot: details on top, a c
 ## Look
 Follows **mercury.com** and its demo dashboard: side menu 218 px, 28 px page title, filter pills, a totals strip, then a plain table with 50 px rows and hairlines. It won because its transactions page does our job, it works with no photos, and it reads as a serious money product. Others: Lunch Money (mascot), Copilot (phone first, needs glossy phone pictures), Monarch (photos), Splitwise (pattern art), Wise (3D art).
 Ours differs in colour, font and wording. On phones the table becomes two-line rows and the menu moves to the bottom, because Mercury's own table scrolls sideways there.
+
+## The first name
+The app was called Tallion until 2 January 2027. Browsers keep saved payments per address, so `old-address/` stays online at tallion.pages.dev and hands them to the new site from tab to tab. The shared spaces Worker, the storage name and the Windows data folder keep the old name, because renaming them would leave saved data behind.

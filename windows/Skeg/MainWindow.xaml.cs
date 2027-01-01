@@ -7,21 +7,22 @@ using System.Windows;
 using System.Windows.Interop;
 using Microsoft.Web.WebView2.Core;
 
-namespace Tallion;
+namespace Skeg;
 
 // a window around the same app as the website, using its own copy of the files so it opens without a connection
 public partial class MainWindow : Window
 {
+    // the app was called Tallion before. This address and the folder below keep that name, because payments saved earlier are tied to them
     const string Site = "https://app.tallion.example";
-    // TALLION_HOME lets the tests use a folder of their own
-    static readonly string Home = Environment.GetEnvironmentVariable("TALLION_HOME") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Tallion");
+    // SKEG_HOME lets the tests use a folder of their own
+    static readonly string Home = Environment.GetEnvironmentVariable("SKEG_HOME") ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Tallion");
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr window, int what, ref int value, int size);
 
     public MainWindow()
     {
         InitializeComponent();
         SourceInitialized += (_, _) => { int on = 1; _ = DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, 20, ref on, 4); };
-        Loaded += async (_, _) => { try { await Open(); } catch (WebView2RuntimeNotFoundException) { Tell("Tallion needs Microsoft Edge WebView2, which is missing on this PC. Install the WebView2 Runtime from Microsoft, then open Tallion again."); } catch (Exception e) { Tell("Tallion couldn't start: " + e.Message); } };
+        Loaded += async (_, _) => { try { await Open(); } catch (WebView2RuntimeNotFoundException) { Tell("SKEG needs Microsoft Edge WebView2, which is missing on this PC. Install the WebView2 Runtime from Microsoft, then open SKEG again."); } catch (Exception e) { Tell("SKEG couldn't start: " + e.Message); } };
     }
 
     void Tell(string text) { View.Visibility = Visibility.Collapsed; Trouble.Text = text; Trouble.Visibility = Visibility.Visible; }
@@ -54,7 +55,7 @@ public partial class MainWindow : Window
         web.NavigationStarting += (_, e) => { if (Uri.TryCreate(e.Uri, UriKind.Absolute, out var at) && Ours(e.Uri) && at.AbsolutePath == "/") { e.Cancel = true; web.Navigate(Site + "/index.html" + at.Fragment); } else if (!Ours(e.Uri)) { e.Cancel = true; Outside(e.Uri); } };
         web.NewWindowRequested += (_, e) => { e.Handled = true; if (!Ours(e.Uri)) Outside(e.Uri); };
         web.PermissionRequested += (_, e) => { if (e.PermissionKind != CoreWebView2PermissionKind.ClipboardRead) e.State = CoreWebView2PermissionState.Deny; };
-        web.ProcessFailed += (_, e) => { if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) web.Reload(); else if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited) Dispatcher.Invoke(() => Tell("The window stopped working. Close Tallion and open it again. Your payments are saved.")); };
+        web.ProcessFailed += (_, e) => { if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.RenderProcessExited) web.Reload(); else if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited) Dispatcher.Invoke(() => Tell("The window stopped working. Close SKEG and open it again. Your payments are saved.")); };
         web.Navigate(Site + "/index.html");
     }
 

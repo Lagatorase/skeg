@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "tallion-dev",
+  "name": "skeg-dev",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   // pages and spaces together on this PC, never published

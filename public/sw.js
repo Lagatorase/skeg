@@ -1,5 +1,5 @@
 // keeps the app working without a connection. It only ever stores our own files, never anyone's payments
-const NAME = "tallion-1";
+const NAME = "skeg-1";
 addEventListener("install", () => skipWaiting());
 addEventListener("activate", (e) => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== NAME) await caches.delete(k); await clients.claim(); })()));
 addEventListener("fetch", (e) => {

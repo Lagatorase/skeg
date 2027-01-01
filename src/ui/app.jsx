@@ -1,5 +1,5 @@
 import { render } from "preact"; import { useEffect, useState } from "preact/hooks";
-import "@fontsource-variable/hanken-grotesk"; import "../style.css"; import { NAME } from "../name.js"; import * as store from "../store.js"; import * as sync from "../share/sync.js"; import { readInvite } from "../share/lock.js"; import { months } from "../money/totals.js";
+import "@fontsource-variable/hanken-grotesk"; import "../style.css"; import { NAME, WINDOW } from "../name.js"; import * as store from "../store.js"; import * as sync from "../share/sync.js"; import { readInvite } from "../share/lock.js"; import { months } from "../money/totals.js";
 import { Icon, Toast, useStore, rowsOf } from "./bits.jsx"; import { addFiles, Pick, Reading } from "./files.jsx"; import { Export } from "./export.jsx"; import { Overview } from "./overview.jsx"; import { Payments } from "./payments.jsx"; import { Sort, groups } from "./sort.jsx"; import { Shared, Join } from "./shared.jsx"; import { Categories, Settings } from "./settings.jsx"; import { Welcome } from "./welcome.jsx"; import { example } from "../example.js";
 const TABS = [["overview", "Overview", "home"], ["payments", "Payments", "list"], ["sort", "Sort", "sort"], ["shared", "Shared", "people"], ["categories", "Categories", "tag"], ["data", "Data", "more"]];
 const Mark = () => <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M7 6v20M13 6v20M19 6v20M25 6v20M3 22L29 10" /></svg>;
@@ -20,4 +20,4 @@ function App({ invited }) {
 }
 const invited = readInvite(location.hash); if (invited) history.replaceState(null, "", "/");
 await store.load(); sync.start(); render(<App invited={invited} />, document.getElementById("app"));
-if ("serviceWorker" in navigator && location.protocol === "https:" && location.hostname !== "app.tallion.example") navigator.serviceWorker.register("/sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:" && location.hostname !== WINDOW) navigator.serviceWorker.register("/sw.js").catch(() => {});
