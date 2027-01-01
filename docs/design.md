@@ -55,7 +55,7 @@ Money is whole cents everywhere.
 - A space nobody opens for 12 months is deleted.
 
 ## Logo
-A skeg is the fin under a surfboard. The logo is that fin, cut into three bars like spending split into categories. The smallest Windows icons use the solid fin.
+A bird cut into three bars, like spending split into categories. The smallest Windows icons use the solid bird.
 
 ## Sorting
 Unknown payments come up as questions, laid out like Kahoot: details on top, a coloured tile per category below. One tap files every payment from that place and moves on. Undo, skip, one payment only, new category and number keys are there for the exceptions. Transfers that show only a phone number are remembered by the number.
