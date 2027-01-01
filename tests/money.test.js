@@ -1,0 +1,44 @@
+import { test } from "node:test"; import assert from "node:assert/strict";
+import { STARTERS, shop, sort, teach } from "../src/money/categories.js"; import { giveIds, addRows, isOwnMove, missingPaylah } from "../src/money/match.js"; import { sorted, totals } from "../src/money/totals.js";
+import { parts, balances, settle } from "../src/share/balance.js"; import { newSpace, invite, readInvite, keys, lock, unlock, hide } from "../src/share/lock.js";
+const book = { cats: STARTERS, learned: {} }, row = (text, amount, x = {}) => ({ source: "digibank", date: "2026-12-05", text, amount, ...x });
+
+test("starter words sort common shops", () => {
+  const c = (t) => sort(row(t, -500), book).cat;
+  assert.equal(c("GRABFOOD*A-123"), "food"); assert.equal(c("GRAB* A-123 RIDE"), "transport"); assert.equal(c("BUS/MRT 830112"), "transport");
+  assert.equal(c("STEAM PURCHASE"), "fun"); assert.equal(c("FAIRPRICE FINEST"), "groceries"); assert.equal(c("PAYNOW TO SOMEONE"), null);
+});
+test("a correction is remembered for the same shop, but not for money coming in", () => {
+  const learned = teach({}, row("MING KEE 0042", -500), "food");
+  assert.equal(sort(row("MING KEE 0077", -900), { ...book, learned }).cat, "food"); assert.equal(sort(row("MING KEE 0077", 900), { ...book, learned }).cat, "income");
+});
+test("one-off choice beats the rule, and a deleted category is ignored", () => {
+  assert.equal(sort(row("GRABFOOD", -5, { pick: "fun" }), book).cat, "fun"); assert.equal(sort(row("GRABFOOD", -5, { pick: "gone" }), book).cat, "food");
+});
+test("PayNow names are kept apart from the reference", () => assert.equal(shop("PayNow Transfer 1234567 To: LIM AH KOW OTHR lunch"), "LIM AH KOW"));
+test("people with similar names stay separate", () => { assert.notEqual(shop("PAYNOW TO TAN WEI LING"), shop("PAYNOW TO TAN WEI MING")); assert.equal(shop("SEND MONEY TO 00000000"), ""); });
+test("adding the same file twice changes nothing, and a longer export keeps its ids", () => {
+  const day = () => [row("A", -500), row("B", -500), row("C", -700)], first = addRows([], giveIds(day().slice(1)));
+  assert.equal(addRows(first.all, giveIds(day().slice(1))).added, 0); assert.equal(addRows(first.all, giveIds(day())).added, 1);
+});
+test("top-ups are never spending and missing PayLah files are noticed", () => {
+  const up = row("TOP-UP TO PAYLAH! : 00000000", -2000, { raw: "UMC TOP-UP TO PAYLAH! : 00000000", id: "a" }), buy = row("KOUFU", -450, { source: "paylah", id: "b" });
+  const t = totals(sorted([up, buy], book), STARTERS); assert.equal(t.spent, 450);
+  assert.equal(missingPaylah([up, buy]).length, 1);
+  assert.equal(missingPaylah([up, { source: "paylah", id: "c", date: "2026-12-04", amount: 2000, text: "TOP UP WALLET FROM MY ACCOUNT" }]).length, 0);
+  assert.ok(isOwnMove(row("x", 5, { raw: "UMC SEND BACK FROM PAYLAH!: 123" })));
+});
+test("a friend paying back lowers the category", () => { const t = totals(sorted([row("KOUFU", -1000), row("FRIEND", 400, { pick: "food" })], book), STARTERS); assert.equal(t.spent, 600); assert.equal(t.by.get("food"), 600); assert.equal(t.got, 0); });
+test("split parts always add up", () => {
+  for (const a of [1, 100, 1001, 99999, -1001]) for (const s of [{ a: 1, b: 1, c: 1 }, { a: 70, b: 30 }, { a: 33, b: 33, c: 34 }]) assert.equal(Object.values(parts(a, s)).reduce((x, y) => x + y, 0), a);
+});
+test("balances sum to zero and settling clears them", () => {
+  const net = balances(["a", "b", "c"], [{ by: "a", amount: 1000, split: { a: 1, b: 1, c: 1 } }, { by: "b", amount: 301, split: { a: 1, c: 1 } }], [{ from: "c", to: "a", amount: 100 }]);
+  assert.equal(Object.values(net).reduce((x, y) => x + y, 0), 0);
+  for (const s of settle(net)) { net[s.from] += s.amount; net[s.to] -= s.amount; } assert.ok(Object.values(net).every((v) => v === 0));
+});
+test("locked records open only with the right key and name", async () => {
+  const s = newSpace(), k = await keys(readInvite(invite("https://x.test", s))), other = await keys(newSpace()), v = { shop: "KOUFU", amount: 450 }, l = await lock(k, "n", v);
+  assert.deepEqual(await unlock(k, "n", l), v); assert.ok(!l.includes("KOUFU"));
+  await assert.rejects(unlock(other, "n", l)); await assert.rejects(unlock(k, "m", l)); assert.notEqual(await hide(k, "a"), await hide(k, "b")); assert.equal(readInvite("join=short.x"), null);
+});

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.env*
+CLAUDE.md
+.claude/
+notes/
+public/ocr/
+# never let a bank file in
+*.pdf
+private-statements/
+windows/**/bin/
+windows/**/obj/
+windows/out/
+windows/Tallion/site.zip

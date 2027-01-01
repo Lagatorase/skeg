@@ -1,0 +1,8 @@
+// payments the words couldn't sort, with the same shop together so one tap does them all
+import { shop } from "../money/categories.js"; import { Money, rowsOf, choose, dayName } from "./bits.jsx"; import { Pick } from "./files.jsx";
+export const groups = (rows) => { const m = new Map(); for (const t of rows) { if (t.cat || t.own) continue; const k = (t.amount < 0 ? "out:" : "in:") + (shop(t.text) || t.id); (m.get(k) ?? m.set(k, []).get(k)).push(t); } return [...m.values()].sort((a, b) => b.length - a.length || Math.abs(b.reduce((s, t) => s + t.amount, 0)) - Math.abs(a.reduce((s, t) => s + t.amount, 0))); };
+export function Sort({ s, go }) {
+  const all = rowsOf(s), g = groups(all), left = g.reduce((n, l) => n + l.length, 0), total = all.filter((t) => !t.own).length, cats = s.cats;
+  return <><header class="top"><h1>Sort</h1><Pick>Add files</Pick></header>{g.length ? <><p class="lead">{left} payments from {g.length} {g.length === 1 ? "place" : "places"}. Pick a category and the app remembers it for next month.</p><progress class="done" value={total - left} max={total || 1} aria-label="Sorted so far" />
+    <ul class="groups">{g.slice(0, 40).map((l) => <li key={l[0].id}><div><b>{shop(l[0].text) || l[0].text || "No description"}</b><span>{l.length === 1 ? dayName(l[0].date) : `${l.length} payments, latest ${dayName(l[0].date)}`}</span><Money c={-l.reduce((a, t) => a + t.amount, 0)} /></div><div class="chips">{cats.map((c) => <button style={{ "--c": c.colour }} onClick={() => choose(l[0], c.id)}>{c.name}</button>)}</div></li>)}</ul>{g.length > 40 && <p class="dim">{g.length - 40} more places after these.</p>}</> : <div class="blank"><p>Everything is sorted.</p><button class="main" onClick={() => go("overview")}>See the month</button></div>}</>;
+}

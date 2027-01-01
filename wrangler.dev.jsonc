@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tallion-dev",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  // pages and spaces together on this PC, never published
+  "assets": { "directory": "dist", "not_found_handling": "404-page" },
+  "durable_objects": { "bindings": [{ "name": "SPACE", "class_name": "Space" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Space"] }],
+  "ratelimits": [
+    { "name": "NEW_LIMIT", "namespace_id": "7201", "simple": { "limit": 6, "period": 60 } },
+    { "name": "ACT_LIMIT", "namespace_id": "7202", "simple": { "limit": 240, "period": 60 } }
+  ]
+}
