@@ -57,6 +57,12 @@ Money is whole cents everywhere.
 ## Logo
 A perched bird with two lines cut out for its folded wing, in flat gold. Picked by Lucas from six. The smallest Windows icons leave the lines out.
 
+## Money in
+Money in works like money out: its own categories and words, the same sort questions, totals, chart, Excel lines and sharing. Three choices of its own:
+- Money in that nothing matches waits in Sort. It never lowers spending unless the person says it is someone paying them back.
+- Shared income belongs to whoever got it until they split it. Otherwise sharing a salary would make its owner owe half of it.
+- Data saved before this gets the new categories once. Old choices stay.
+
 ## Sorting
 Unknown payments come up as questions, laid out like Kahoot: details on top, a coloured tile per category below. One tap files every payment from that place and moves on. Undo, skip, one payment only, new category and number keys are there for the exceptions. Transfers that show only a phone number are remembered by the number.
 

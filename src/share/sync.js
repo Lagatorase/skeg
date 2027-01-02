@@ -14,9 +14,11 @@ const call = async (path, body) => {
 export function wanted(s) {
   if (!s.space) return new Map(); const { me, cats: open = [] } = s.space, out = new Map([[`m:${me.id}`, { t: "m", id: me.id, name: me.name }]]);
   for (const t of sorted(s.rows, s)) {
-    if (t.own || t.amount === null || !(t.share ?? open.includes(t.cat))) continue; const c = s.cats.find((c) => c.id === t.cat);
+    if (t.own || t.amount === null || !(t.share ?? open.includes(t.cat))) continue; const c = s.cats.find((c) => c.id === t.cat), inward = c ? c.type === "in" : t.amount > 0;
     out.set(`x:${me.id}:${t.id}`, { t: "x", by: me.id, date: t.date, text: t.text.slice(0, 200), amount: -t.amount, // what was paid, so spending is positive
-       cat: c?.name ?? null, colour: c?.colour ?? null, split: t.split ?? null });
+       cat: c?.name ?? null, colour: c?.colour ?? null, 
+       // money in belongs to whoever got it unless they split it, so showing a salary never makes anyone owe half of it
+       ...(inward ? { in: true, split: t.split ?? { [me.id]: 100 } } : { split: t.split ?? null }) });
   }
   return out;
 }

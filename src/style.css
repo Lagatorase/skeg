@@ -44,3 +44,7 @@ main{padding:18px 16px 28px;gap:20px}.top h1{font-size:25px}.strip{gap:16px 32px
 .last{display:flex;gap:14px;align-items:center;justify-content:center;color:var(--dim)}.last b{color:var(--ink);font-weight:550}.last span{overflow-wrap:anywhere;min-width:0}
 @media(max-width:700px){.quiz{gap:12px}.ask{min-height:190px}.answers{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.answers button{min-height:58px;padding:8px 14px;font-size:16px}.answers kbd{display:none}.money.big{font-size:32px}}
 @media(hover:none){.answers kbd{display:none}}
+/* money out and money in */
+.switch{display:grid;grid-template-columns:1fr 1fr;width:min(100%,320px);background:var(--side);border-radius:12px;padding:4px}.switch button{background:none;border-radius:9px;color:var(--dim)}.switch [aria-pressed=true]{background:var(--up);color:var(--ink);box-shadow:inset 0 0 0 1px #56625e}
+.kind{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}.kind>header{display:flex;justify-content:space-between;align-items:center;min-height:44px}.two h3{color:var(--dim);font-weight:500}.ask .check{justify-self:center}
+@media(max-width:700px){.strip.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.strip.four .big{font-size:27px}.switch{width:100%}}

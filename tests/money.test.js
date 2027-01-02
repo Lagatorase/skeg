@@ -1,5 +1,5 @@
 import { test } from "node:test"; import assert from "node:assert/strict";
-import { STARTERS, shop, sort, teach } from "../src/money/categories.js"; import { giveIds, addRows, isOwnMove, missingPaylah } from "../src/money/match.js"; import { sorted, totals } from "../src/money/totals.js";
+import { STARTERS, addIncome, shop, sort, teach } from "../src/money/categories.js"; import { giveIds, addRows, isOwnMove, missingPaylah } from "../src/money/match.js"; import { sorted, totals } from "../src/money/totals.js";
 import { parts, balances, settle } from "../src/share/balance.js"; import { newSpace, invite, readInvite, keys, lock, unlock, hide } from "../src/share/lock.js";
 const book = { cats: STARTERS, learned: {} }, row = (text, amount, x = {}) => ({ source: "digibank", date: "2026-12-05", text, amount, ...x });
 
@@ -10,7 +10,7 @@ test("starter words sort common shops", () => {
 });
 test("a correction is remembered for the same shop, but not for money coming in", () => {
   const learned = teach({}, row("MING KEE 0042", -500), "food");
-  assert.equal(sort(row("MING KEE 0077", -900), { ...book, learned }).cat, "food"); assert.equal(sort(row("MING KEE 0077", 900), { ...book, learned }).cat, "income");
+  assert.equal(sort(row("MING KEE 0077", -900), { ...book, learned }).cat, "food"); assert.equal(sort(row("MING KEE 0077", 900), { ...book, learned }).cat, null);
 });
 test("one-off choice beats the rule, and a deleted category is ignored", () => {
   assert.equal(sort(row("GRABFOOD", -5, { pick: "fun" }), book).cat, "fun"); assert.equal(sort(row("GRABFOOD", -5, { pick: "gone" }), book).cat, "food");
@@ -19,7 +19,7 @@ test("PayNow names are kept apart from the reference", () => assert.equal(shop("
 test("people with similar names stay separate", () => { assert.notEqual(shop("PAYNOW TO TAN WEI LING"), shop("PAYNOW TO TAN WEI MING")); });
 test("a phone number is remembered, and never mixed with another or with references", () => {
   const learned = teach({}, row("SEND MONEY TO 00000000", -500), "food"), c = (t, a = -900) => sort(row(t, a), { ...book, learned }).cat;
-  assert.equal(c("SEND MONEY TO 00000000"), "food"); assert.equal(c("SEND MONEY TO +65 0000 0000"), "food"); assert.equal(c("SEND MONEY TO 80000001"), null); assert.equal(c("RECEIVE MONEY FROM 00000000", 900), "income");
+  assert.equal(c("SEND MONEY TO 00000000"), "food"); assert.equal(c("SEND MONEY TO +65 0000 0000"), "food"); assert.equal(c("SEND MONEY TO 80000001"), null); assert.equal(c("RECEIVE MONEY FROM 00000000", 900), null);
   assert.equal(shop("PAYNOW TO TAN WEI LING 80000001"), "TAN WEI LING"); assert.equal(shop("KOUFU 80000001"), "KOUFU");
 });
 test("adding the same file twice changes nothing, and a longer export keeps its ids", () => {
@@ -46,4 +46,20 @@ test("locked records open only with the right key and name", async () => {
   const s = newSpace(), k = await keys(readInvite(invite("https://x.test", s))), other = await keys(newSpace()), v = { shop: "KOUFU", amount: 450 }, l = await lock(k, "n", v);
   assert.deepEqual(await unlock(k, "n", l), v); assert.ok(!l.includes("KOUFU"));
   await assert.rejects(unlock(other, "n", l)); await assert.rejects(unlock(k, "m", l)); assert.notEqual(await hide(k, "a"), await hide(k, "b")); assert.equal(readInvite("join=short.x"), null);
+});
+test("money in sorts by its own words and memory, apart from money out", () => {
+  const c = (t, a = 900, learned = {}) => sort(row(t, a), { ...book, learned }).cat;
+  assert.equal(c("GIRO SALARY"), "salary"); assert.equal(c("INTEREST EARNED"), "interest"); assert.equal(c("SHOPEE REFUND"), "refunds"); assert.equal(c("PAYNOW FROM SOMEONE"), null);
+  assert.equal(c("INTEREST CHARGE", -900), null); assert.equal(c("SHOPEE", 900), null);
+  const learned = teach({}, row("RECEIVE MONEY FROM 00000000", 500), "allowance"); assert.equal(c("RECEIVE MONEY FROM 00000000", 900, learned), "allowance"); assert.equal(c("SEND MONEY TO 00000000", -900, learned), null);
+});
+test("money in adds up by category, and unsorted money in never lowers spending", () => {
+  const t = totals(sorted([row("KOUFU", -1000), row("GIRO SALARY", 5000), row("SOMEONE", 700), row("NOBODY", -300)], book), STARTERS);
+  assert.deepEqual([t.spent, t.got, t.unsorted, t.unsortedIn, t.unsortedCount, t.by.get("salary")], [1300, 5700, 300, 700, 2, 5000]);
+});
+test("older saved data gets the income categories once and keeps the person's own", () => {
+  const cat = (id, name, type, words = []) => ({ id, name, type, words, colour: "#9aa5a0" }), old = { v: 1, rows: [], learned: { "in:X": "income" }, cats: [cat("food", "Makan", "spend", ["KOUFU"]), cat("c1", "interest", "in"), cat("income", "Money in", "in", ["SALARY", "INTEREST"]), cat("skip", "Not spending", "skip")] };
+  const a = addIncome(old); assert.deepEqual(a.cats.map((c) => c.id), ["food", "salary", "allowance", "gifts", "refunds", "c1", "income", "skip"]); assert.equal(a.cats[0].name, "Makan"); assert.equal(a.cats[6].name, "Other money in"); assert.deepEqual(a.learned, old.learned);
+  const less = { ...a, cats: a.cats.filter((c) => c.id !== "salary") }; assert.equal(addIncome(less), less);
+  assert.equal(addIncome({ ...old, cats: [cat("income", "Pay", "in", ["BOSS"])] }).cats.at(-1).name, "Pay");
 });

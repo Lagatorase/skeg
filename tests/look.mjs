@@ -7,6 +7,8 @@ await Promise.all(SIZES.map(async ([w, h]) => {
   const look = async (name) => { await p.waitForTimeout(150); const o = await p.evaluate(() => ({ wide: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll("button,select,.button")].filter((e) => e.offsetParent && !e.matches(".link,.plain") && e.getBoundingClientRect().height < 34).length })); if (o.wide > 0 || o.small) { bad++; console.log(w, name, o); } if (keep.includes(String(w))) await p.screenshot({ path: `notes/look/${w}-${name}.png` }); };
   await p.goto(site); await p.getByText("Look at an example").waitFor(); await look("welcome"); await p.getByText("Look at an example").click();
   for (const t of ["Overview", "Payments", "Sort", "Shared", "Categories", "Data"]) { await p.locator("aside nav button", { hasText: t }).click(); await look(t.toLowerCase()); }
+  await p.locator("aside nav button", { hasText: "Overview" }).click(); await p.getByRole("button", { name: "Money in", exact: true }).click(); await look("overview-in");
+  await p.locator("aside nav button", { hasText: "Sort" }).click(); while (!await p.getByLabel(/paying me back/).count()) await p.getByRole("button", { name: "Skip", exact: true }).click(); await look("sort-in");
   await p.locator("aside nav button", { hasText: "Overview" }).click(); await p.getByRole("button", { name: "Excel" }).click(); await look("export"); await c.close();
 }));
 await b.close(); console.log(bad ? `${bad} problems` : "all sizes fine"); process.exit(bad ? 1 : 0);

@@ -1,6 +1,6 @@
 // small pieces every screen uses
 import { useEffect, useRef, useState } from "preact/hooks";
-import * as store from "../store.js"; import * as sync from "../share/sync.js"; import { sorted, dollars } from "../money/totals.js"; import { teach, shop } from "../money/categories.js";
+import * as store from "../store.js"; import * as sync from "../share/sync.js"; import { sorted, dollars } from "../money/totals.js"; import { teach, shop, wayOf } from "../money/categories.js";
 export const useStore = () => { const [, go] = useState(0); useEffect(() => store.listen(() => go((n) => n + 1)), []); return store.get(); };
 export const useSync = () => { const [, go] = useState(0); useEffect(() => sync.listen(() => go((n) => n + 1)), []); return sync; };
 let was = null, made = null;
@@ -24,11 +24,13 @@ const a_label = (n) => n.action.label;
 export function choose(t, cat) {
   const s = store.get(), name = shop(t.text), before = s.learned;
   if (!name || t.own) return store.set({ rows: s.rows.map((r) => (r.id === t.id ? { ...r, pick: cat } : r)) });
-  const same = s.rows.filter((r) => r.id !== t.id && !r.pick && !r.own && shop(r.text) === name && (r.amount < 0) === (t.amount < 0)).length;
+  const same = s.rows.filter((r) => r.id !== t.id && !r.pick && !r.own && shop(r.text) === name && wayOf(r) === wayOf(t)).length;
   store.set({ learned: teach(before, t, cat), rows: s.rows.map((r) => (r.id === t.id ? { ...r, pick: undefined } : r)) });
   if (same) say(`Also sorted ${same} more from ${name}`, { label: "Only this one", do: () => store.set((n) => ({ learned: before, rows: n.rows.map((r) => (r.id === t.id ? { ...r, pick: cat } : r)) })) });
 }
+// the categories that fit this payment come first. Picking one from the other side takes it off that side, like a friend paying back a meal
+export const CatOptions = ({ cats, way = "out" }) => (way === "in" ? [["in", "Money in"], ["spend", "Take it off spending"], ["skip", "Not counted"]] : [["spend", "Money out"], ["skip", "Not counted"], ["in", "Take it off money in"]]).map(([type, label]) => { const l = cats.filter((c) => c.type === type); return l.length > 0 && <optgroup label={label}>{l.map((c) => <option value={c.id}>{c.name}</option>)}</optgroup>; });
 export const CatSelect = ({ t, cats, onPick, label }) => { const c = cats.find((c) => c.id === t.cat);
-  return <span class={"cat" + (c ? "" : " none")} style={{ "--c": c?.colour ?? "transparent" }}><select value={t.cat ?? ""} aria-label={label ?? `Category for ${t.text}`} onChange={(e) => onPick(e.target.value)}>{!c && <option value="">Choose</option>}{cats.map((c) => <option value={c.id}>{c.name}</option>)}</select></span>; };
+  return <span class={"cat" + (c ? "" : " none")} style={{ "--c": c?.colour ?? "transparent" }}><select value={t.cat ?? ""} aria-label={label ?? `Category for ${t.text}`} onChange={(e) => onPick(e.target.value)}>{!c && <option value="">Choose</option>}<CatOptions cats={cats} way={wayOf(t)} /></select></span>; };
 export const download = (data, name, type) => { const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([data], { type })), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); };
 export const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };

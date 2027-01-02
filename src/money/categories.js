@@ -8,9 +8,24 @@ export const STARTERS = [
   ["fun", "Going out", "#7fd6c8", "GOLDEN|VILLAGE SHAW CATHAY CINEMA KARAOKE KTV STEAM PLAYSTATION NINTENDO ROBLOX TICKETMASTER SISTIC KLOOK BOWLING ARCADE TIMEZONE"],
   ["health", "Health", "#f2d16b", "GUARDIAN WATSONS UNITY CLINIC DENTAL PHARMACY HOSPITAL POLYCLINIC GYM ACTIVESG FITNESS"],
   ["people", "People", "#a9b4f5", ""],
-  ["income", "Money in", "#9aa5a0", "SALARY INTEREST", "in"],
+  ["salary", "Salary", "#8fcf7f", "SALARY PAYROLL WAGES BONUS", "in"],
+  ["allowance", "Allowance", "#6fb7f2", "ALLOWANCE BURSARY SCHOLARSHIP", "in"],
+  ["gifts", "From people", "#a9b4f5", "", "in"],
+  ["refunds", "Refunds and cashback", "#7fd6c8", "REFUND CASHBACK REBATE REVERSAL", "in"],
+  ["interest", "Interest", "#f2d16b", "INTEREST DIVIDEND", "in"],
+  ["income", "Other money in", "#9aa5a0", "", "in"],
   ["skip", "Not spending", "#6c7672", "", "skip"],
 ].map(([id, name, colour, words, type = "spend"]) => ({ id, name, colour, type, words: words.split(" ").filter(Boolean).map((w) => w.replace(/\|/g, " ")) }));
+
+// money in used to be one category. This adds the newer ones to data saved before that, once, and keeps everything the person made
+export function addIncome(s) {
+  if (s.ways || !Array.isArray(s.cats)) return s;
+  const old = s.cats.map((c) => (c.id !== "income" ? c : { ...c, name: c.name === "Money in" ? "Other money in" : c.name, words: c.words.join() === "SALARY,INTEREST" ? [] : c.words })), taken = new Set(old.flatMap((c) => [c.id, c.name.toLowerCase()]));
+  const fresh = STARTERS.filter((c) => c.type === "in" && !taken.has(c.id) && !taken.has(c.name.toLowerCase())), at = old.findIndex((c) => c.type !== "spend"), cut = at < 0 ? old.length : at;
+  return { ...s, ways: true, cats: [...old.slice(0, cut), ...fresh, ...old.slice(cut)] };
+}
+// an amount that couldn't be read counts as money out until it's filled in
+export const wayOf = (t) => (t.amount > 0 ? "in" : "out");
 
 // the part of a description that stays the same each time: no numbers, dates or branch codes
 // names of people keep more words, as three would mix up everyone called Tan Wei
@@ -29,16 +44,15 @@ export function sort(t, { cats, learned }, ownMove) {
   const ok = (id) => cats.some((c) => c.id === id);
   if (t.pick && ok(t.pick)) return { cat: t.pick, why: "you" };
   if (ownMove) return { cat: "skip", why: "own" };
-  const s = shop(t.text), way = t.amount < 0 ? "out" : "in";
+  const s = shop(t.text), way = wayOf(t);
   if (s && ok(learned[`${way}:${s}`])) return { cat: learned[`${way}:${s}`], why: "shop" };
   let best = null;
-  for (const c of cats) for (const w of c.words) if ((way === "out" || c.type !== "spend") && (!best || w.length > best.w) && has(t.text, w)) best = { w: w.length, cat: c.id };
+  for (const c of cats) for (const w of c.words) if (c.type !== (way === "out" ? "in" : "spend") && (!best || w.length > best.w) && has(t.text, w)) best = { w: w.length, cat: c.id };
   if (best) return { cat: best.cat, why: "word" };
-  if (way === "in") return ok("income") ? { cat: "income", why: "in" } : { cat: null, why: "" };
   return { cat: null, why: "" };
 }
 
 export function teach(learned, t, cat) {
   const s = shop(t.text);
-  return s ? { ...learned, [`${t.amount < 0 ? "out" : "in"}:${s}`]: cat } : learned;
+  return s ? { ...learned, [`${wayOf(t)}:${s}`]: cat } : learned;
 }
