@@ -1,10 +1,10 @@
 // small pieces every screen uses
 import { useEffect, useRef, useState } from "preact/hooks";
-import * as store from "../store.js"; import * as sync from "../share/sync.js"; import { sorted, dollars } from "../money/totals.js"; import { teach, shop, wayOf } from "../money/categories.js";
+import * as store from "../store.js"; import * as sync from "../share/sync.js"; import { sorted, dollars } from "../money/totals.js"; import { asked, teach, shop, wayOf } from "../money/categories.js";
 export const useStore = () => { const [, go] = useState(0); useEffect(() => store.listen(() => go((n) => n + 1)), []); return store.get(); };
 export const useSync = () => { const [, go] = useState(0); useEffect(() => sync.listen(() => go((n) => n + 1)), []); return sync; };
 let was = null, made = null;
-export const rowsOf = (s) => (was && was.rows === s.rows && was.cats === s.cats && was.learned === s.learned ? made : (was = s, made = sorted(s.rows, s)));
+export const rowsOf = (s) => (was && was.rows === s.rows && was.cats === s.cats && was.learned === s.learned && was.asks === s.asks ? made : (was = s, made = sorted(s.rows, s)));
 export const monthName = (m, long) => new Date(m + "-01T00:00:00").toLocaleDateString("en-SG", { month: long ? "long" : "short", year: "numeric" });
 export const dayName = (d) => new Date(d + "T00:00:00").toLocaleDateString("en-SG", { day: "numeric", month: "short" });
 export const Money = ({ c, sign, class: k = "" }) => { const s = dollars(c, sign); return <span class={"money " + k}>{s.slice(0, -3)}<small>{s.slice(-3)}</small></span>; };
@@ -23,7 +23,7 @@ const a_label = (n) => n.action.label;
 // choosing a category teaches the app that shop, with one tap to keep it to this payment only
 export function choose(t, cat) {
   const s = store.get(), name = shop(t.text), before = s.learned;
-  if (!name || t.own) return store.set({ rows: s.rows.map((r) => (r.id === t.id ? { ...r, pick: cat } : r)) });
+  if (!name || t.own || asked(t, s)) return store.set({ rows: s.rows.map((r) => (r.id === t.id ? { ...r, pick: cat } : r)) });
   const same = s.rows.filter((r) => r.id !== t.id && !r.pick && !r.own && shop(r.text) === name && wayOf(r) === wayOf(t)).length;
   store.set({ learned: teach(before, t, cat), rows: s.rows.map((r) => (r.id === t.id ? { ...r, pick: undefined } : r)) });
   if (same) say(`Also sorted ${same} more from ${name}`, { label: "Only this one", do: () => store.set((n) => ({ learned: before, rows: n.rows.map((r) => (r.id === t.id ? { ...r, pick: cat } : r)) })) });

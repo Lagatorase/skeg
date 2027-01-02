@@ -1,5 +1,5 @@
 import { test } from "node:test"; import assert from "node:assert/strict";
-import { STARTERS, addIncome, shop, sort, teach } from "../src/money/categories.js"; import { giveIds, addRows, isOwnMove, missingPaylah } from "../src/money/match.js"; import { sorted, totals } from "../src/money/totals.js";
+import { ASKS, STARTERS, addAsks, addIncome, shop, sort, teach } from "../src/money/categories.js"; import { giveIds, addRows, isOwnMove, missingPaylah } from "../src/money/match.js"; import { sorted, totals } from "../src/money/totals.js";
 import { parts, balances, settle } from "../src/share/balance.js"; import { newSpace, invite, readInvite, keys, lock, unlock, hide } from "../src/share/lock.js";
 const book = { cats: STARTERS, learned: {} }, row = (text, amount, x = {}) => ({ source: "digibank", date: "2026-12-05", text, amount, ...x });
 
@@ -67,4 +67,15 @@ test("no sheet has frozen rows or columns, and month formulas use plain day numb
   const { build } = await import("../src/excel/book.js"), { unzipSync, strFromU8 } = await import("fflate"), shared = { people: [{ id: "a", name: "A" }, { id: "b", name: "B" }], items: [], paid: [], net: {}, parts: () => ({}) };
   const files = unzipSync(build(sorted([row("KOUFU", -1000)], book), STARTERS, shared)), sheets = Object.keys(files).filter((k) => k.includes("worksheets/")).map((k) => strFromU8(files[k])); assert.equal(sheets.length, 3);
   assert.ok(sheets.every((x) => !x.includes("<pane"))); assert.match(sheets[0], /&gt;=&quot;&amp;N\(B\$3\)/); assert.match(sheets[0], /N\(EDATE\(B\$3,1\)\)/);
+});
+test("online shops are asked about every time, unless a longer word fits", () => {
+  const b = { ...book, asks: ASKS }, c = (t, a = -900, x = b) => sort(row(t, a), x);
+  assert.deepEqual(c("SHOPEE SINGAPORE"), { cat: null, why: "ask", likely: "shopping" }); assert.equal(c("UNIQLO").cat, "shopping"); assert.equal(c("SHOPEE REFUND", 900).cat, "refunds"); assert.equal(c("CAROUSELL").why, "ask");
+  assert.equal(c("SHOPEE SINGAPORE", -900, { ...b, learned: teach({}, row("SHOPEE SINGAPORE", -500), "food") }).why, "ask"); assert.equal(c("SHOPEE SINGAPORE", -900, { ...b, asks: [] }).cat, "shopping");
+  assert.equal(c("AMAZON PRIME", -900, { ...b, cats: STARTERS.map((x) => (x.id === "bills" ? { ...x, words: [...x.words, "AMAZON PRIME"] } : x)) }).cat, "bills");
+});
+test("older data keeps choices made by hand, and only automatic online orders come back as questions", () => {
+  const rows = [row("SHOPEE SINGAPORE", -500, { id: "1" }), row("SHOPEE SINGAPORE", -600, { id: "2", pick: "fun" }), row("LAZADA SG", -700, { id: "3" }), row("KOUFU", -100, { id: "4" })], cats = STARTERS.filter((c) => c.id !== "presents").map((c) => (c.id === "shopping" ? { ...c, words: ["SHOPEE", "CARPOUSELL"] } : c));
+  const a = addAsks({ ways: true, rows, cats, learned: { "out:LAZADA": "food", "out:KOUFU": "fun" } }), got = sorted(a.rows, a).map((t) => t.cat); assert.deepEqual(got, [null, "fun", "food", "fun"]); assert.deepEqual(a.learned, { "out:KOUFU": "fun" }); assert.deepEqual(a.cats.find((c) => c.id === "shopping").words, ["SHOPEE", "CAROUSELL"]);
+  assert.equal(a.cats.filter((c) => c.name === "Gifts").length, 1); assert.equal(addAsks(a), a); const own = [...cats, { id: "c9", name: "gifts", type: "spend", colour: "#c9b08f", words: [] }]; assert.deepEqual(addAsks({ rows, cats: own, learned: {} }).cats.map((c) => c.id), own.map((c) => c.id));
 });

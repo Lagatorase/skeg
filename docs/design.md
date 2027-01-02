@@ -58,6 +58,8 @@ Money is whole cents everywhere.
 A perched bird with two lines cut out for its folded wing, in flat gold. Picked by Lucas from six. The smallest Windows icons leave the lines out.
 
 ## Money in
+Online shops such as Shopee are asked about one payment at a time, with Gifts and the usual category first. The answer is saved on that payment and never remembered for the shop. The list of shops can be changed under Categories. Data saved before this keeps every choice made by hand.
+
 Money in works like money out: its own categories and words, the same sort questions, totals, chart, Excel lines and sharing. Three choices of its own:
 - Money in that nothing matches waits in Sort. It never lowers spending unless the person says it is someone paying them back.
 - Shared income belongs to whoever got it until they split it. Otherwise sharing a salary would make its owner owe half of it.
