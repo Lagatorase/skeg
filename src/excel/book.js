@@ -23,9 +23,9 @@ export function build(rows, cats, shared) {
   const spentRow = block(spend, "Total spent", "-"); out.push([h("Money in"), ...ms.map((m) => ({ v: serial(m + "-01"), s: S.month })), { v: "Total", s: S.headRight }]);
   const inRow = block(income, "Total in", ""), over = per.map((p) => p.got - p.spent); out.push([{ v: "Left over", s: S.total }, ...[...over, over.reduce((a, b) => a + b, 0)].map((v, i) => money(v, `${col(i + 1)}${inRow}-${col(i + 1)}${spentRow}`, S.totalMoney))]);
   const sheets = [
-    // nothing is frozen here: swiping past the edge made Excel draw a frozen first column twice
+    // nothing is frozen: Google Sheets draws thick grey bars for it, and Excel drew the first column twice when swiped past the edge
     { name: "Summary", rows: out, widths: [28, ...ms.map(() => 13), 14] },
-    { name: "Transactions", widths: [13, 46, 26, 14, 12, 11, 34], freeze: [0, 1], filter: `A1:G${Math.max(last, 2)}`, rows: [["Date", "Description", "Category", "Type"].map(h).concat({ v: "Amount", s: S.headRight }, h("From"), h("Note")),
+    { name: "Transactions", widths: [13, 46, 26, 14, 12, 11, 34], filter: `A1:G${Math.max(last, 2)}`, rows: [["Date", "Description", "Category", "Type"].map(h).concat({ v: "Amount", s: S.headRight }, h("From"), h("Note")),
       ...list.map((t) => [{ v: serial(t.date), s: S.date }, { v: t.text }, { v: catName(cats, t) }, { v: type(t) }, { v: t.amount / 100, s: S.money }, { v: from[t.source] }, { v: [t.sure === false ? "Amount was hard to read, please check" : "", t.note].filter(Boolean).join(". ") }])] },
   ];
   if (shared) {
@@ -34,7 +34,7 @@ export function build(rows, cats, shared) {
     const row = (date, text, cat, by, amount, get, give) => [{ v: serial(date), s: S.date }, { v: text }, { v: cat }, { v: by }, { v: amount / 100, s: S.money }, ...people.map((p) => ({ v: get(p.id) / 100, s: S.money })), ...people.map((p, i) => money(give(p.id) - get(p.id), `${give(p.id) / 100}-${col(5 + i)}{r}`))];
     const body = [...items.map((t) => { const s = parts(t); return row(t.date, t.text, t.cat ?? NONE, name(t.by), t.amount, (p) => s[p] ?? 0, (p) => p === t.by ? t.amount : 0); }), ...paid.map((t) => row(t.date, `${name(t.from)} paid ${name(t.to)} back`, "Paid back", name(t.from), t.amount, (p) => p === t.to ? t.amount : 0, (p) => p === t.from ? t.amount : 0))];
     body.forEach((r, i) => r.forEach((c) => { if (c?.f) c.f = c.f.replace("{r}", first + 1 + i); }));
-    sheets.push({ name: "Shared", widths: [13, 40, 24, 16, 12, ...people.flatMap(() => [14]), ...people.map(() => 16)], freeze: [0, first], rows: [[{ v: "Shared money", s: S.title }], [sum[0], null, null, null, null, ...people.map(() => null), ...sum.slice(4)], [], ["Date", "Description", "Category", "Paid or received by", "Amount", ...people.map((p) => `${p.name}'s part`), ...people.map((p) => `${p.name} balance`)].map(h), ...body] });
+    sheets.push({ name: "Shared", widths: [13, 40, 24, 16, 12, ...people.flatMap(() => [14]), ...people.map(() => 16)], rows: [[{ v: "Shared money", s: S.title }], [sum[0], null, null, null, null, ...people.map(() => null), ...sum.slice(4)], [], ["Date", "Description", "Category", "Paid or received by", "Amount", ...people.map((p) => `${p.name}'s part`), ...people.map((p) => `${p.name} balance`)].map(h), ...body] });
   }
   return workbook(sheets);
 }

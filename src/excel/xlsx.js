@@ -13,12 +13,11 @@ function cell(c, x, y) {
   if (c.f) return `<c ${at}><f>${esc(c.f)}</f><v>${c.v}</v></c>`;
   return typeof c.v === "number" ? `<c ${at}><v>${c.v}</v></c>` : `<c ${at} t="inlineStr"><is><t xml:space="preserve">${esc(c.v ?? "")}</t></is></c>`;
 }
-// sheets: [{ name, rows, widths, freeze: [cols, rows], filter: "A1:H9" }]
+// sheets: [{ name, rows, widths, filter: "A1:H9" }]
 export function workbook(sheets) {
   const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', M = "http://schemas.openxmlformats.org/spreadsheetml/2006/main", R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", P = "http://schemas.openxmlformats.org/package/2006", files = {};
   sheets.forEach((s, i) => {
-    const [fx, fy] = s.freeze ?? [0, 0], pane = fx || fy ? `<pane${fx ? ` xSplit="${fx}"` : ""}${fy ? ` ySplit="${fy}"` : ""} topLeftCell="${col(fx)}${fy + 1}" activePane="${fx && fy ? "bottomRight" : fy ? "bottomLeft" : "topRight"}" state="frozen"/>` : "";
-    files[`xl/worksheets/sheet${i + 1}.xml`] = `${X}<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0" showGridLines="0"${i ? "" : ' tabSelected="1"'}>${pane}</sheetView></sheetViews><cols>${s.widths.map((w, n) => `<col min="${n + 1}" max="${n + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${s.rows.map((r, y) => `<row r="${y + 1}">${r.map((c, x) => cell(c, x, y)).join("")}</row>`).join("")}</sheetData>${s.filter ? `<autoFilter ref="${s.filter}"/>` : ""}</worksheet>`;
+    files[`xl/worksheets/sheet${i + 1}.xml`] = `${X}<worksheet xmlns="${M}"><sheetViews><sheetView workbookViewId="0" showGridLines="0"${i ? "" : ' tabSelected="1"'}></sheetView></sheetViews><cols>${s.widths.map((w, n) => `<col min="${n + 1}" max="${n + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${s.rows.map((r, y) => `<row r="${y + 1}">${r.map((c, x) => cell(c, x, y)).join("")}</row>`).join("")}</sheetData>${s.filter ? `<autoFilter ref="${s.filter}"/>` : ""}</worksheet>`;
   });
   files["xl/workbook.xml"] = `${X}<workbook xmlns="${M}" xmlns:r="${R}"><sheets>${sheets.map((s, i) => `<sheet name="${esc(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets>${sheets.some((s) => s.filter) ? `<definedNames>${sheets.map((s, i) => s.filter ? `<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${s.name}'!${s.filter.replace(/([A-Z]+)(\d+)/g, "$$$1$$$2")}</definedName>` : "").join("")}</definedNames>` : ""}<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`;
   files["xl/_rels/workbook.xml.rels"] = `${X}<Relationships xmlns="${P}/relationships">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${R}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rIdS" Type="${R}/styles" Target="styles.xml"/></Relationships>`;
