@@ -1,6 +1,6 @@
 # SKEG
 
-Shows where your PayLah and digibank money went. Add your month-end PDFs, and every payment is sorted into your own categories, ready for Excel. Use it alone, or share chosen costs with a partner or housemates.
+Shows where your PayLah and digibank money went. Add your month-end PDFs, and every payment is sorted into your own categories, ready for Excel or Google Sheets. Use it alone, or share chosen costs with a partner or housemates.
 
 **Open it: [skegapp.pages.dev](https://skegapp.pages.dev)** or [get the Windows app](https://github.com/Lagatorase/skeg/releases/latest)
 
@@ -8,10 +8,10 @@ Shows where your PayLah and digibank money went. Add your month-end PDFs, and ev
 
 ## What it does
 - **Reads PDFs on your device.** PayLah statements and digibank Transaction History. Files are never uploaded.
-- **Covers money out and money in.** Each has its own categories, totals, month by month chart and Excel lines, and you see what is left over.
+- **Covers money out and money in.** Each has its own categories, totals, month by month chart and lines in the workbook, and you see what is left over.
 - **Sorts into your categories.** Rename, add or remove any. Payments it doesn't know come up one at a time: tap a category and go on to the next. Shops, names and phone numbers are remembered on your device.
 - **Counts each dollar once.** PayLah top-ups appear in both apps, so they're left out of the total. If a PayLah statement is missing, it tells you.
-- **Goes to Excel.** One workbook for every month, with formulas that follow your changes. Or copy and paste into a sheet you already have.
+- **Goes to Excel or Google Sheets.** One workbook for every month, with formulas that follow your changes. Or copy and paste into a sheet you already have.
 - **Works for two or more.** Share a category or a single payment with an invite link. Everyone sees changes live, and who owes whom. Shared income stays with the person who got it unless they split it.
 
 | Sorting | Shared | On a phone |

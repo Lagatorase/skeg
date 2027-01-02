@@ -4,12 +4,12 @@ Written before the build, 1 Jan 2027. The name is a working name and lives in `s
 
 ## What it is for
 People in Singapore who pay with PayLah and digibank and want to know where the month went, alone or with a partner, without handing their bank files to anyone.
-They come to: add this month's files, fix a few categories, take the result to Excel. The first screen must show what was spent and on what.
+They come to: add this month's files, fix a few categories, take the result to Excel or Google Sheets. The first screen must show what was spent and on what.
 
 ## Goals
 - Read PayLah statements and digibank transaction history PDFs on the device.
 - Sort spending into categories the user makes, and remember every correction.
-- One Excel workbook for all months with live formulas, plus copy and paste.
+- One workbook for all months with live formulas, for Excel and Google Sheets, plus copy and paste.
 - A live shared space: each person shares only what they choose, with a simple who-owes-whom.
 - The same app on phone, PC browser and Windows.
 

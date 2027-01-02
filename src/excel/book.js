@@ -9,7 +9,8 @@ export function build(rows, cats, shared) {
   const list = rows.filter((t) => t.amount !== null), ms = months(list), last = list.length + 1, T = (c) => `Transactions!$${c}$2:$${c}$${Math.max(last, 2)}`;
   const type = (t) => kind[cats.find((c) => c.id === t.cat)?.type ?? (t.amount > 0 ? "in" : "spend")], h = (v) => ({ v, s: S.head }), money = (c, f, s = S.money) => ({ v: c / 100, f, s });
   const per = ms.map((m) => totals(list.filter((t) => month(t) === m), cats)), end = col(ms.length), M = (i) => `${col(i + 1)}$3`;
-  const when = (i) => `${T("A")},">="&${M(i)},${T("A")},"<"&EDATE(${M(i)},1)`;
+  // N() gives the plain day number, as Google Sheets may join a date onto text the way it is displayed
+  const when = (i) => `${T("A")},">="&N(${M(i)}),${T("A")},"<"&N(EDATE(${M(i)},1))`;
   const line = (name, vals, r, minus) => [{ v: name }, ...vals.map((v, i) => money(v, `${minus}SUMIFS(${T("E")},${T("C")},$A${r},${when(i)})`)), money(vals.reduce((a, b) => a + b, 0), `SUM(B${r}:${end}${r})`)];
   const spend = [...cats.filter((c) => c.type === "spend").map((c) => [c.name, per.map((p) => p.by.get(c.id) ?? 0)]), [NONE, per.map((p) => p.unsorted)]].filter(([, v]) => v.some(Boolean));
   const income = [...cats.filter((c) => c.type === "in").map((c) => [c.name, per.map((p) => p.by.get(c.id) ?? 0)]), [NONE_IN, per.map((p) => p.unsortedIn)]].filter(([, v]) => v.some(Boolean));
@@ -22,7 +23,8 @@ export function build(rows, cats, shared) {
   const spentRow = block(spend, "Total spent", "-"); out.push([h("Money in"), ...ms.map((m) => ({ v: serial(m + "-01"), s: S.month })), { v: "Total", s: S.headRight }]);
   const inRow = block(income, "Total in", ""), over = per.map((p) => p.got - p.spent); out.push([{ v: "Left over", s: S.total }, ...[...over, over.reduce((a, b) => a + b, 0)].map((v, i) => money(v, `${col(i + 1)}${inRow}-${col(i + 1)}${spentRow}`, S.totalMoney))]);
   const sheets = [
-    { name: "Summary", rows: out, widths: [28, ...ms.map(() => 13), 14], freeze: [1, 3] },
+    // nothing is frozen here: swiping past the edge made Excel draw a frozen first column twice
+    { name: "Summary", rows: out, widths: [28, ...ms.map(() => 13), 14] },
     { name: "Transactions", widths: [13, 46, 26, 14, 12, 11, 34], freeze: [0, 1], filter: `A1:G${Math.max(last, 2)}`, rows: [["Date", "Description", "Category", "Type"].map(h).concat({ v: "Amount", s: S.headRight }, h("From"), h("Note")),
       ...list.map((t) => [{ v: serial(t.date), s: S.date }, { v: t.text }, { v: catName(cats, t) }, { v: type(t) }, { v: t.amount / 100, s: S.money }, { v: from[t.source] }, { v: [t.sure === false ? "Amount was hard to read, please check" : "", t.note].filter(Boolean).join(". ") }])] },
   ];
@@ -37,7 +39,7 @@ export function build(rows, cats, shared) {
   return workbook(sheets);
 }
 
-// for pasting: Excel takes the table version, plain boxes take the tabs. A quote stops a description running as a formula
+// for pasting: Excel and Google Sheets take the table version, plain boxes take the tabs. A quote stops a description running as a formula
 const calm = (s) => /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
 export function paste(rows, cats, head = true) {
   const list = rows.filter((t) => t.amount !== null).map((t) => [t.date, calm(t.text).replace(/\s+/g, " "), calm(catName(cats, t)), (t.amount / 100).toFixed(2), from[t.source]]);

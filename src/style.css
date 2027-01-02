@@ -1,7 +1,7 @@
 /* layout measured from mercury.com's dashboard: narrow side menu, 28px title, filter pills, totals strip, 50px rows */
 :root{--bg:#131716;--side:#0e1110;--up:#1b2120;--line:#2a3230;--ink:#edf2ef;--dim:#9eaaa5;--main:#f4b860;--on:#1d1405;--good:#8fd6a4;--warn:#ffb38a;--bad:#ff8f85;color-scheme:dark;font:400 16px/1.5 "Hanken Grotesk Variable",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
 *{box-sizing:border-box}body{margin:0;-webkit-text-size-adjust:100%}h1,h2,h3,p,ul,dl,dd,figure,fieldset{margin:0;padding:0}ul{list-style:none}fieldset{border:0}
-h1{font-size:28px;font-weight:480;letter-spacing:-.015em;line-height:1.25}h2{font-size:17px;font-weight:550}h3{font-size:16px;font-weight:550}a{color:inherit;text-underline-offset:3px}small{font-size:13px}
+h1{font-size:28px;font-weight:480;letter-spacing:-.015em;line-height:1.25}h2{font-size:17px;font-weight:550}h3{font-size:16px;font-weight:550}h4{margin:8px 0 0;font-size:15px;font-weight:550}ol{margin:0;padding-left:22px}a{color:inherit;text-underline-offset:3px}small{font-size:13px}
 button,.button,input,select,textarea{font:inherit;color:inherit}button,.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border:0;border-radius:20px;background:var(--up);cursor:pointer;text-decoration:none;white-space:nowrap;position:relative}
 button:hover,.button:hover{background:#252d2b}button:disabled{opacity:.45;cursor:default}.main{background:var(--main)!important;color:var(--on);font-weight:600}.main:hover{background:#ffca7a!important}.danger{color:var(--bad)}
 .button input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;font-size:0}:focus-visible,.button:focus-within{outline:2px solid var(--main);outline-offset:2px}

@@ -63,3 +63,7 @@ test("older saved data gets the income categories once and keeps the person's ow
   const less = { ...a, cats: a.cats.filter((c) => c.id !== "salary") }; assert.equal(addIncome(less), less);
   assert.equal(addIncome({ ...old, cats: [cat("income", "Pay", "in", ["BOSS"])] }).cats.at(-1).name, "Pay");
 });
+test("the workbook has nothing frozen on the Summary, and month formulas use plain day numbers", async () => {
+  const { build } = await import("../src/excel/book.js"), { unzipSync, strFromU8 } = await import("fflate"), x = strFromU8(unzipSync(build(sorted([row("KOUFU", -1000)], book), STARTERS, null))["xl/worksheets/sheet1.xml"]);
+  assert.ok(!x.includes("<pane")); assert.match(x, /&gt;=&quot;&amp;N\(B\$3\)/); assert.match(x, /N\(EDATE\(B\$3,1\)\)/);
+});

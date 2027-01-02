@@ -9,6 +9,6 @@ await Promise.all(SIZES.map(async ([w, h]) => {
   for (const t of ["Overview", "Payments", "Sort", "Shared", "Categories", "Data"]) { await p.locator("aside nav button", { hasText: t }).click(); await look(t.toLowerCase()); }
   await p.locator("aside nav button", { hasText: "Overview" }).click(); await p.getByRole("button", { name: "Money in", exact: true }).click(); await look("overview-in");
   await p.locator("aside nav button", { hasText: "Sort" }).click(); while (!await p.getByLabel(/paying me back/).count()) await p.getByRole("button", { name: "Skip", exact: true }).click(); await look("sort-in");
-  await p.locator("aside nav button", { hasText: "Overview" }).click(); await p.getByRole("button", { name: "Excel" }).click(); await look("export"); await c.close();
+  await p.locator("aside nav button", { hasText: "Overview" }).click(); await p.getByRole("button", { name: "Export" }).click(); await look("export"); await c.close();
 }));
 await b.close(); console.log(bad ? `${bad} problems` : "all sizes fine"); process.exit(bad ? 1 : 0);
